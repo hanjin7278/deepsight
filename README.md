@@ -78,9 +78,9 @@ START ──▶ [planner] ──(interruptBefore)──▶ [plan_review (HITL)]
    ```
 4. 浏览器访问 `http://localhost:5173`，使用 `.env` 中配置的管理员账号登录（或在管理后台创建面试官体验账号）。
 
-### 方式二：2C4G 云服务器 Docker Compose 一键部署
+### 方式二：Docker Compose 一键部署
 
-项目已针对 **2 核 4GB** 云主机完成容器内存限额调优（PostgreSQL `1024MB` + Redis `256MB` + 后端 JVM `-Xmx768m` / 容器 `1152MB` + Nginx `192MB`，总峰值 `<= 2.7GB`，预留充足内核与页缓存余量）：
+项目已针对云主机完成容器内存限额调优（PostgreSQL `1024MB` + Redis `256MB` + 后端 JVM `-Xmx768m` / 容器 `1152MB` + Nginx `192MB`，总峰值 `<= 2.7GB`，预留充足内核与页缓存余量）：
 
 ```bash
 cp .env.example .env
@@ -100,13 +100,3 @@ mvn test
 ```
 
 ---
-
-## 5. 简历项目经验参考表述（可直接复用）
-
-> **项目名称**：DeepSight（深见）— 基于 Spring AI Alibaba 的多智能体深度调研与私域知识工作台  
-> **技术栈**：Java 17 / Spring Boot 4 / Spring AI Alibaba (`StateGraph` & `ReactAgent`) / PostgreSQL (`pgvector` + `pg_trgm`) / Redis Lua / Sa-Token / React 19 + TypeScript  
-> **核心职责与技术成果**：
-> 1. **有状态多智能体编排与人机协同（HITL）**：基于 `StateGraph` 与 `PostgresSaver` 构建 `Planner -> PlanReview -> ParallelResearch (KB + Web ReactAgents) -> Critic -> Writer` 状态图；将人工审批中断点与 `Critic` 自反思条件回跳解耦，解决检查点提交与前端恢复的竞态问题，并通过 `SSE + 轨迹事件快照回放` 实现断线无损重连。
-> 2. **双路 RRF 混合检索（Hybrid RAG）与量化评测**：设计基于 Markdown 标题面包屑注入的结构化分块与 `SHA-256` 增量向量化管线；融合 `pgvector` HNSW 语义检索与 `pg_trgm` GIN 三元组关键词检索（`RRF k=60`），在自建 20 题技术基准集上将 `Top-4 HitRate` 从纯向量的 **90.0%** 提升至 **95.0%**，`MRR` 从 **0.875** 提升至 **0.925**（专有类名/配置项召回率 **100%**）。
-> 3. **零幻觉引用溯源与提示词注入隔离**：构建会话级线程安全编号证据池，对公网与私域证据统一去重编号 `[1..N]` 并使用 `<reference_data>` 标签隔离不可信外部文本，消除大模型编造 URL 幻觉，支持报告角标与右侧证据卡片双向联动溯源。
-> 4. **公网高可用安全护栏与成本治理**：基于 Redis Lua 脚本实现“全站日 Token 熔断 + 账号 + 可信客户端 IP”五维原子配额预留，结合原生 `ModelInterceptor` 精准计量多轮工具调用 Token 消耗；落地 DNS 级防 SSRF 网页抓取守卫，并在 2C4G 云主机完成全栈容器化限额部署。
