@@ -198,14 +198,17 @@ export const AdminPanel: React.FC = () => {
                       {u.lastLoginIp || '-'}
                     </td>
                     <td className="px-4 py-3 text-right space-x-2">
-                      <button
-                        type="button"
-                        onClick={() => void handleResetPwd(u)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-                      >
-                        <KeyRound className="w-3 h-3" />
-                        重置口令并踢下线
-                      </button>
+                      {/* 管理员账号不提供重置：重置当前登录管理员会立即踢下线且看不到新口令 */}
+                      {u.role !== 'ADMIN' && (
+                        <button
+                          type="button"
+                          onClick={() => void handleResetPwd(u)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                        >
+                          <KeyRound className="w-3 h-3" />
+                          重置口令并踢下线
+                        </button>
+                      )}
                       {u.role !== 'ADMIN' && (
                         <button
                           type="button"

@@ -120,9 +120,16 @@ public class UserService {
 
     /**
      * 重置指定账号的随机密码并立即踢下线所有旧会话，返回一次性新密码明文。
+     *
+     * @param userId     被重置口令的账号 ID
+     * @param operatorId 当前操作的管理员 ID；禁止重置自己：重置会立刻踢掉自己的会话，
+     *                   页面来不及展示新口令，管理员将丢失登录能力
      */
     @Transactional
-    public CreatedUserCredentialVO resetPassword(Long userId) {
+    public CreatedUserCredentialVO resetPassword(Long userId, Long operatorId) {
+        if (userId.equals(operatorId)) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "不能重置自己的口令（会立即踢下线且无法看到新口令）");
+        }
         SysUser user = sysUserMapper.selectById(userId);
         if (user == null) {
             throw new BizException(ErrorCode.NOT_FOUND, "用户不存在");

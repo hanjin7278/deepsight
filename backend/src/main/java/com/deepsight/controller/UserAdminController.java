@@ -53,7 +53,8 @@ public class UserAdminController {
     /** 重置指定账号的随机密码并强制踢下线其全部活跃会话 */
     @PostMapping("/users/{id}/reset-password")
     public Result<CreatedUserCredentialVO> resetPassword(@PathVariable("id") Long id) {
-        return Result.ok(userService.resetPassword(id));
+        Long operatorId = StpUtil.getLoginIdAsLong();
+        return Result.ok(userService.resetPassword(id, operatorId));
     }
 
     /** 查看最近 100 条登录成功与失败审计日志 */
