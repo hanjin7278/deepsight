@@ -48,7 +48,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             DeepSight 深见
           </h1>
           <p className="text-sm text-slate-400 leading-relaxed">
-            基于 Spring AI Alibaba StateGraph 的多智能体深度调研与私域知识工作台
+            多智能体深度调研与私域知识工作台
           </p>
         </div>
 
@@ -115,9 +115,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
           <div className="pt-3 border-t border-slate-800/80 flex items-start gap-2.5 text-xs text-slate-400 leading-relaxed">
             <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              面试体验可使用简历中附带的专属访客账号登录；内置 2 份精选架构调研回放（免配额秒开），并支持发起实时多智能体调研与双路混合检索对比。
-            </span>
           </div>
         </form>
       </div>
