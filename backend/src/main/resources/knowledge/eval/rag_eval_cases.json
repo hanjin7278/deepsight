@@ -1,0 +1,122 @@
+[
+  {
+    "id": "Q01",
+    "question": "多路并行智能体产出的研究证据汇总时如何避免互相覆盖？",
+    "expectedDocCode": "spring-ai-alibaba-stategraph",
+    "category": "SEMANTIC"
+  },
+  {
+    "id": "Q02",
+    "question": "相比 Python LangGraph，Java 团队采用阿里开源智能体编排框架有哪些工程化优势？",
+    "expectedDocCode": "spring-ai-alibaba-stategraph",
+    "category": "SEMANTIC"
+  },
+  {
+    "id": "Q03",
+    "question": "plan_review interruptBefore",
+    "expectedDocCode": "hitl-and-postgres-checkpoint",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q04",
+    "question": "updateState withResume",
+    "expectedDocCode": "hitl-and-postgres-checkpoint",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q05",
+    "question": "vector_cosine_ops HNSW",
+    "expectedDocCode": "agentic-rag-and-rrf-hybrid",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q06",
+    "question": "gin_trgm_ops word_similarity",
+    "expectedDocCode": "agentic-rag-and-rrf-hybrid",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q07",
+    "question": "离线检索质量评估中命中率与平均倒数排名各自怎么计算？",
+    "expectedDocCode": "agentic-rag-and-rrf-hybrid",
+    "category": "SEMANTIC"
+  },
+  {
+    "id": "Q08",
+    "question": "本地标准输入输出子进程与远程流式 HTTP 两种工具传输协议如何选型？",
+    "expectedDocCode": "mcp-protocol-java-integration",
+    "category": "SEMANTIC"
+  },
+  {
+    "id": "Q09",
+    "question": "169.254.169.254",
+    "expectedDocCode": "mcp-protocol-java-integration",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q10",
+    "question": "撰写调研报告时怎么从根源上杜绝大模型编造不存在的外部网页链接？",
+    "expectedDocCode": "prompt-injection-and-citation-pool",
+    "category": "SEMANTIC"
+  },
+  {
+    "id": "Q11",
+    "question": "reference_data",
+    "expectedDocCode": "prompt-injection-and-citation-pool",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q12",
+    "question": "sa-json-type.list SaJsonTemplateForJackson3",
+    "expectedDocCode": "satoken-redis-lua-rate-limit",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q13",
+    "question": "浏览器原生 EventSource 无法自定义请求头时怎么安全传递登录态？",
+    "expectedDocCode": "satoken-redis-lua-rate-limit",
+    "category": "SEMANTIC"
+  },
+  {
+    "id": "Q14",
+    "question": "reserve_quota.lua",
+    "expectedDocCode": "satoken-redis-lua-rate-limit",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q15",
+    "question": "SingleFlight",
+    "expectedDocCode": "high-concurrency-cache-governance",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q16",
+    "question": "恶意请求高频查询数据库里根本不存在的主键时怎么保护存储层？",
+    "expectedDocCode": "high-concurrency-cache-governance",
+    "category": "SEMANTIC"
+  },
+  {
+    "id": "Q17",
+    "question": "大促高峰期大批缓存同一秒集中失效引发雪崩怎么预防？",
+    "expectedDocCode": "high-concurrency-cache-governance",
+    "category": "SEMANTIC"
+  },
+  {
+    "id": "Q18",
+    "question": "X-Accel-Buffering",
+    "expectedDocCode": "llm-observability-and-cost-control",
+    "category": "IDENTIFIER"
+  },
+  {
+    "id": "Q19",
+    "question": "在 2C4G 低配云主机上混部后端服务、向量库与缓存时怎么分配内存上限？",
+    "expectedDocCode": "llm-observability-and-cost-control",
+    "category": "SEMANTIC"
+  },
+  {
+    "id": "Q20",
+    "question": "recursionLimit reflectionCount",
+    "expectedDocCode": "spring-ai-alibaba-stategraph",
+    "category": "IDENTIFIER"
+  }
+]

@@ -1,0 +1,16 @@
+# 构建产物
+target/
+dist/
+node_modules/
+
+# 本地环境变量与密钥（严禁入库）
+.env
+.env.local
+*.local
+
+# IDE 与系统文件
+.idea/
+*.iml
+.vscode/
+.DS_Store
+logs/
