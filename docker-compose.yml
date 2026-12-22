@@ -113,7 +113,8 @@ services:
     depends_on:
       - backend
     ports:
-      - "${DEEPSIGHT_HTTP_PORT:-80}:80"
+      # 对外端口默认 8088（云服务器 80 端口公网不可达），容器内 Nginx 仍监听 80
+      - "${DEEPSIGHT_HTTP_PORT:-8088}:80"
     mem_limit: 192m
 
 # 启用自带 postgres / redis 时取消注释：
