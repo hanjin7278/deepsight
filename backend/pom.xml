@@ -91,6 +91,13 @@
             <groupId>com.alibaba.cloud.ai</groupId>
             <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
         </dependency>
+        <!-- DashScope 核心实现（DashScopeChatModel / DashScopeHttpTransport 等）。
+             starter 只引入自动配置壳，该 jar 不会传递打入可执行包，必须显式声明，
+             否则 spring-boot:run 正常而 java -jar 抛 NoClassDefFoundError -->
+        <dependency>
+            <groupId>com.alibaba.cloud.ai</groupId>
+            <artifactId>spring-ai-alibaba-dashscope</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.alibaba.cloud.ai</groupId>
             <artifactId>spring-ai-alibaba-agent-framework</artifactId>
