@@ -1,59 +1,73 @@
 # ============================================================================
-# DeepSight 生产部署编排配置（专为 2C4G 云服务器规划总内存水位 <= 2.7GB）
-# 启动方式：复制 .env.example 为 .env 并填入密钥后执行 docker compose up -d --build
+# DeepSight 生产部署编排（当前启用：backend + gateway）
+# PostgreSQL（需含 pgvector、pg_trgm 扩展）与 Redis 目前使用服务器上已有的实例，
+# 下方 postgres / redis 两段已注释保留；如需由本编排自带，请取消注释并参见各处「启用时」说明。
+# 启动方式：复制 .env.example 为 .env 并填入真实值后执行 docker compose up -d --build
 # ============================================================================
 
 services:
-  postgres:
-    image: pgvector/pgvector:pg16
-    container_name: deepsight-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DEEPSIGHT_DB_NAME:-agent_core}
-      POSTGRES_USER: ${DEEPSIGHT_DB_USERNAME:-agent_core}
-      POSTGRES_PASSWORD: ${DEEPSIGHT_DB_PASSWORD:?请先在 .env 中设置 DEEPSIGHT_DB_PASSWORD}
-      TZ: Asia/Shanghai
-    # 生产安全基线：数据库端口仅绑定宿主机回环地址，严禁暴露公网
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - pg_data:/var/lib/postgresql/data
-    command:
-      - "postgres"
-      - "-c"
-      - "shared_buffers=256MB"
-      - "-c"
-      - "work_mem=8MB"
-      - "-c"
-      - "max_connections=60"
-    mem_limit: 1024m
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+  # --------------------------------------------------------------------------
+  # [已注释] 自带 PostgreSQL。启用时需：
+  #   1) 取消本段与文件末尾 volumes 中 pg_data 的注释
+  #   2) 取消 backend 中 depends_on 的注释
+  #   3) .env 中 DEEPSIGHT_DB_URL 主机改为 postgres（容器网络内服务名）
+  # --------------------------------------------------------------------------
+  # postgres:
+  #   image: pgvector/pgvector:pg16
+  #   container_name: deepsight-postgres
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: ${DEEPSIGHT_DB_NAME:-agent_core}
+  #     POSTGRES_USER: ${DEEPSIGHT_DB_USERNAME:-agent_core}
+  #     POSTGRES_PASSWORD: ${DEEPSIGHT_DB_PASSWORD:?请先在 .env 中设置 DEEPSIGHT_DB_PASSWORD}
+  #     TZ: Asia/Shanghai
+  #   # 生产安全基线：数据库端口仅绑定宿主机回环地址，严禁暴露公网
+  #   ports:
+  #     - "127.0.0.1:5432:5432"
+  #   volumes:
+  #     - pg_data:/var/lib/postgresql/data
+  #   command:
+  #     - "postgres"
+  #     - "-c"
+  #     - "shared_buffers=256MB"
+  #     - "-c"
+  #     - "work_mem=8MB"
+  #     - "-c"
+  #     - "max_connections=60"
+  #   mem_limit: 1024m
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
 
-  redis:
-    image: redis:7.4-alpine
-    container_name: deepsight-redis
-    restart: unless-stopped
-    # 生产安全基线：Redis 仅绑定宿主机回环地址并强制启用密码
-    ports:
-      - "127.0.0.1:6379:6379"
-    volumes:
-      - redis_data:/data
-    command: >
-      redis-server
-      --appendonly yes
-      --maxmemory 160mb
-      --maxmemory-policy volatile-lru
-      --requirepass ${DEEPSIGHT_REDIS_PASSWORD:?请先在 .env 中设置 DEEPSIGHT_REDIS_PASSWORD}
-    mem_limit: 256m
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${DEEPSIGHT_REDIS_PASSWORD}", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+  # --------------------------------------------------------------------------
+  # [已注释] 自带 Redis。启用时需：
+  #   1) 取消本段与文件末尾 volumes 中 redis_data 的注释
+  #   2) 取消 backend 中 depends_on 的注释
+  #   3) .env 中 DEEPSIGHT_REDIS_HOST 改为 redis（容器网络内服务名）
+  # --------------------------------------------------------------------------
+  # redis:
+  #   image: redis:7.4-alpine
+  #   container_name: deepsight-redis
+  #   restart: unless-stopped
+  #   # 生产安全基线：Redis 仅绑定宿主机回环地址并强制启用密码
+  #   ports:
+  #     - "127.0.0.1:6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   command: >
+  #     redis-server
+  #     --appendonly yes
+  #     --maxmemory 160mb
+  #     --maxmemory-policy volatile-lru
+  #     --requirepass ${DEEPSIGHT_REDIS_PASSWORD:?请先在 .env 中设置 DEEPSIGHT_REDIS_PASSWORD}
+  #   mem_limit: 256m
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "-a", "${DEEPSIGHT_REDIS_PASSWORD}", "ping"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
 
   backend:
     build:
@@ -61,20 +75,22 @@ services:
       dockerfile: Dockerfile
     container_name: deepsight-backend
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    # 启用自带 postgres / redis 时取消注释：
+    # depends_on:
+    #   postgres:
+    #     condition: service_healthy
+    #   redis:
+    #     condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SERVER_PORT: 8080
-      DEEPSIGHT_DB_URL: jdbc:postgresql://postgres:5432/${DEEPSIGHT_DB_NAME:-agent_core}?sslmode=disable
-      DEEPSIGHT_DB_USERNAME: ${DEEPSIGHT_DB_USERNAME:-agent_core}
-      DEEPSIGHT_DB_PASSWORD: ${DEEPSIGHT_DB_PASSWORD}
-      DEEPSIGHT_REDIS_HOST: redis
-      DEEPSIGHT_REDIS_PORT: 6379
-      DEEPSIGHT_REDIS_PASSWORD: ${DEEPSIGHT_REDIS_PASSWORD}
+      # 注意：容器内 127.0.0.1 指向容器自身，访问宿主机上的 PG/Redis 请在 .env 中使用 host.docker.internal
+      DEEPSIGHT_DB_URL: ${DEEPSIGHT_DB_URL:?请先在 .env 中设置 DEEPSIGHT_DB_URL}
+      DEEPSIGHT_DB_USERNAME: ${DEEPSIGHT_DB_USERNAME:?请先在 .env 中设置 DEEPSIGHT_DB_USERNAME}
+      DEEPSIGHT_DB_PASSWORD: ${DEEPSIGHT_DB_PASSWORD:?请先在 .env 中设置 DEEPSIGHT_DB_PASSWORD}
+      DEEPSIGHT_REDIS_HOST: ${DEEPSIGHT_REDIS_HOST:?请先在 .env 中设置 DEEPSIGHT_REDIS_HOST}
+      DEEPSIGHT_REDIS_PORT: ${DEEPSIGHT_REDIS_PORT:-6379}
+      DEEPSIGHT_REDIS_PASSWORD: ${DEEPSIGHT_REDIS_PASSWORD:-}
       AI_DASHSCOPE_API_KEY: ${AI_DASHSCOPE_API_KEY:?请先在 .env 中设置 AI_DASHSCOPE_API_KEY}
       DEEPSIGHT_CHAT_MODEL: ${DEEPSIGHT_CHAT_MODEL:-qwen-plus}
       DEEPSIGHT_ADMIN_USERNAME: ${DEEPSIGHT_ADMIN_USERNAME:-admin}
@@ -83,6 +99,9 @@ services:
       DEEPSIGHT_SEARCH_PROVIDER: ${DEEPSIGHT_SEARCH_PROVIDER:-auto}
       DEEPSIGHT_BOCHA_API_KEY: ${DEEPSIGHT_BOCHA_API_KEY:-}
       DEEPSIGHT_TAVILY_API_KEY: ${DEEPSIGHT_TAVILY_API_KEY:-}
+    # 让容器内可通过 host.docker.internal 访问宿主机（Linux 需要显式声明）
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     mem_limit: 1152m
 
   gateway:
@@ -97,6 +116,7 @@ services:
       - "${DEEPSIGHT_HTTP_PORT:-80}:80"
     mem_limit: 192m
 
-volumes:
-  pg_data:
-  redis_data:
+# 启用自带 postgres / redis 时取消注释：
+# volumes:
+#   pg_data:
+#   redis_data:

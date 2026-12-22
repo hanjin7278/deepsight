@@ -80,11 +80,12 @@ START ──▶ [planner] ──(interruptBefore)──▶ [plan_review (HITL)]
 
 ### 方式二：Docker Compose 一键部署
 
-项目已针对云主机完成容器内存限额调优（PostgreSQL `1024MB` + Redis `256MB` + 后端 JVM `-Xmx768m` / 容器 `1152MB` + Nginx `192MB`，总峰值 `<= 2.7GB`，预留充足内核与页缓存余量）：
+编排文件只包含 `backend` 与 `gateway`（Nginx），PostgreSQL（需含 `pgvector`、`pg_trgm`）与 Redis 使用服务器上已有的实例。容器内存限额：后端 JVM `-Xmx768m` / 容器 `1152MB` + Nginx `192MB`。
 
 ```bash
 cp .env.example .env
-# 编辑 .env 填入强密码与 AI_DASHSCOPE_API_KEY
+# 编辑 .env：填入 PG/Redis 连接信息、强密码与 AI_DASHSCOPE_API_KEY
+# 注意：PG/Redis 在同一台宿主机时，主机名须写 host.docker.internal，不能写 127.0.0.1
 docker compose up -d --build
 ```
 
