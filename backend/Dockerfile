@@ -2,6 +2,8 @@
 FROM maven:3.9.9-eclipse-temurin-17 AS builder
 WORKDIR /build
 
+# 使用阿里云 Maven 镜像加速依赖下载；pom.xml 未变化时依赖层会被 Docker 缓存复用
+COPY settings.xml /root/.m2/settings.xml
 COPY pom.xml .
 RUN mvn dependency:go-offline -B
 

@@ -3,7 +3,8 @@ FROM node:22-alpine AS fe_builder
 WORKDIR /build
 
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+# 使用 npmmirror 加速依赖下载（国内服务器）
+RUN npm ci --registry=https://registry.npmmirror.com
 
 COPY frontend/ ./
 RUN npm run build
